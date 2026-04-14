@@ -201,6 +201,41 @@
   transform: scale(0.98);
 }
 
+.libros-list__add-to-list {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 10px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px dashed #cbd5e1;
+}
+
+.list-select {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background: white;
+  cursor: pointer;
+}
+
+.btn-add {
+  padding: 6px 12px;
+  background: #6366f1;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-add:hover {
+  background: #4f46e5;
+}
+
 .libros-list__fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

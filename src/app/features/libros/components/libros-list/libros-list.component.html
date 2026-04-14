@@ -71,6 +71,14 @@
           </div>
         </div>
 
+        <div class="libros-list__add-to-list" (click)="$event.stopPropagation()">
+          <select [(ngModel)]="selectedListaId" class="list-select">
+            <option value="" disabled selected>Añadir a lista...</option>
+            <option *ngFor="let l of availableListas()" [value]="l._id">{{ l.titulo }}</option>
+          </select>
+          <button class="btn-add" (click)="onAddToList(libro._id!, $event)">OK</button>
+        </div>
+
         <div class="libros-list__fields">
           <div
             class="libros-list__field"

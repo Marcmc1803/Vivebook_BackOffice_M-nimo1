@@ -1,0 +1,64 @@
+<section class="listas-page">
+  <div class="listas-page__layout">
+    <aside class="listas-page__form-column">
+      <app-lista-form
+        [lista]="selectedLista()"
+        [isSaving]="isSaving()"
+        [errorMessage]="errorMessage()"
+        [successMessage]="successMessage()"
+        (save)="onSaveLista($event)"
+        (cancel)="onCancelEdit()"
+      >
+      </app-lista-form>
+    </aside>
+
+    <section class="listas-page__list-column">
+      <div class="listas-header">
+        <h2 class="listas-title">Mis Colecciones</h2>
+        <p class="listas-subtitle">Organiza tus libros con etiquetas personalizadas.</p>
+        
+        <div class="listas-search-container">
+          <input 
+            type="text" 
+            class="listas-search-input" 
+            placeholder="Buscar por título o etiqueta..."
+            (input)="onSearch($event)"
+          >
+        </div>
+      </div>
+
+      <div *ngIf="isLoading()" class="loading-state">Cargando colecciones...</div>
+
+      <div *ngIf="!isLoading() && listas().length > 0" class="listas-grid">
+        <article 
+            *ngFor="let lista of listas()" 
+            class="lista-card"
+            (click)="onSelectLista(lista)"
+        >
+          <div class="lista-card__header">
+            <h3>{{ lista.titulo }}</h3>
+            <button class="btn-delete" (click)="onDeleteLista(lista._id!, $event)">Eliminar</button>
+          </div>
+          <div class="lista-card__info">
+            <span class="badge">{{ lista.elementos.length }} Libros</span>
+          </div>
+          <div class="lista-card__tags">
+            <span *ngFor="let tag of lista.etiquetas" class="tag">#{{ tag }}</span>
+          </div>
+        </article>
+      </div>
+
+      <div *ngIf="!isLoading() && listas().length === 0" class="empty-state">
+        No se han encontrado colecciones.
+      </div>
+
+      <!-- Paginación -->
+      <div class="pagination" *ngIf="totalPages() > 1">
+        <button [disabled]="currentPage() === 1" (click)="onPageChange(currentPage() - 1)">Anterior</button>
+        <span>Página {{ currentPage() }} de {{ totalPages() }}</span>
+        <button [disabled]="currentPage() === totalPages()" (click)="onPageChange(currentPage() + 1)">Siguiente</button>
+      </div>
+    </section>
+  </div>
+  <app-toast></app-toast>
+</section>

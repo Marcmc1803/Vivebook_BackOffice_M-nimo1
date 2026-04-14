@@ -1,18 +1,20 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, signal, inject } from '@angular/core';
 
 import { Libro } from '../../../../Core/models/libro.model';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject } from 'rxjs';
+import { ListasService, Lista } from '../../../../Core/services/listas.service';
+import { ToastService, ToastType } from '../../../../Core/services/toast.service';
 
 @Component({
   selector: 'app-libros-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './libros-list.component.html',
   styleUrl: './libros-list.component.css',
 })
-export class LibrosListComponent {
+export class LibrosListComponent implements OnInit {
   @Input() libros: Libro[] = [];
   @Input() selectedLibroId: string | null = null;
   @Input() isLoading = false;
@@ -32,10 +34,42 @@ export class LibrosListComponent {
   searchBook = new FormControl('');
   private destroy = new Subject<void>();
 
+  private readonly listasService = inject(ListasService);
+  private readonly toastService = inject(ToastService);
+  readonly availableListas = signal<Lista[]>([]);
+  selectedListaId: string = '';
+
   ngOnInit(): void {
+    this.listasService.getListas(1, 100).subscribe((res: any) => {
+      this.availableListas.set(res.docs);
+    });
+
     this.searchBook.valueChanges.subscribe((value) => {
       this.search.emit(value ?? '');
     });
+  }
+
+  onAddToList(libroId: string, event: Event): void {
+    event.stopPropagation();
+    if (!this.selectedListaId) {
+        this.toastService.show('error', 'Selecciona una lista primero');
+        return;
+    }
+
+    const lista = this.availableListas().find(l => l._id === this.selectedListaId);
+    if (lista) {
+        const elementos = [...(lista.elementos.map(e => typeof e === 'string' ? e : e._id)), libroId];
+        // Eliminar duplicados
+        const uniqueElementos = [...new Set(elementos)];
+        
+        this.listasService.updateLista(this.selectedListaId, { elementos: uniqueElementos }).subscribe({
+            next: () => {
+                this.toastService.show('info', 'Añadido a la lista');
+                this.selectedListaId = '';
+            },
+            error: () => this.toastService.show('error', 'Error al añadir')
+        });
+    }
   }
 
   ngOnDestroy(): void {

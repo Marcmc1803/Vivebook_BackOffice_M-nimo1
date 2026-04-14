@@ -31,6 +31,14 @@ export const routes: Routes = [
     title: 'BackOffice - Usuarios',
   },
   {
+    path: 'listas',
+    loadComponent: () =>
+      import('./features/listas/pages/listas-page/listas-page.component').then(
+        (m) => m.ListasPageComponent
+      ),
+    title: 'BackOffice - Mis Colecciones',
+  },
+  {
     path: '**',
     redirectTo: 'libros',
   },
